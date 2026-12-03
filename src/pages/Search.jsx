@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import SearchBar from '../components/SearchBar'
-import { calculateGuestPriceZAR, prefetchZARRates, formatDisplayPrice } from '../lib/pricing'
+import { calculateGuestPriceZAR, prefetchZARRates, formatDisplayPrice, CORPORATE_DISCOUNT_ENABLED } from '../lib/pricing'
 import { useAuth } from '../contexts/AuthContext'
 
 const PLACEHOLDER_IMG = 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80'
@@ -245,7 +245,7 @@ export default function Search() {
           }}>
             <span style={{ fontSize: 18 }}>🏢</span>
             <span>{searchCorporateAccount.company_name} — Corporate Portal</span>
-            {searchCorporateAccount.commission_pct > 0 && (
+            {CORPORATE_DISCOUNT_ENABLED && searchCorporateAccount.commission_pct > 0 && (
               <span style={{ marginLeft: 'auto', background: '#ef4056', borderRadius: 99, padding: '3px 12px', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em' }}>
                 {searchCorporateAccount.commission_pct}% RATE APPLIED
               </span>

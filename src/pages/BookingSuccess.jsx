@@ -32,11 +32,8 @@ export default function BookingSuccess() {
     async function poll() {
       if (stopped) return
 
-      const { data, error } = await supabase
-        .from('hg_bookings')
-        .select('id, status, payment_status, check_in, check_out, meta, hyperguest_booking_id, guest_email, checkout_payload')
-        .eq('id', bookingId)
-        .single()
+      // Guest-safe lookup of ONE booking by its unguessable id (the table itself is not publicly readable)
+      const { data, error } = await supabase.rpc('get_booking_status', { p_id: bookingId })
 
       if (error || !data) { setPhase('notfound'); return }
 

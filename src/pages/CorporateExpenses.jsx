@@ -592,7 +592,7 @@ function Team({ account, members, selfId, onChanged, setError, setNotice }) {
     <div style={st.card}>
       <div style={st.cardTitle}>Team</div>
       <p style={{ ...st.note, marginBottom: 12 }}>
-        <strong>Admins</strong> (approvers) see all of the company's travel spend and manage cost centres and the team.
+        <strong>Admins</strong> (approvers) see all of the company's travel spend and manage cost centres and the team. Bookings are never held for approval: staff book straight away and your admins review spend afterwards.
         <strong> Travellers</strong> book at your company rate and see only their own stays and costs.
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginBottom: 16 }}>

@@ -26,6 +26,10 @@
 // rate is calculated: corporate_total = public_total * (1 - pct/100).
 // Mutually exclusive with Insider rate (corporates are not consumers).
 
+// 2026-12-03: corporate discount switched OFF (checkout never applied it, so shown and charged prices differed).
+// Set to true to bring the per-account discount (corporate_accounts.commission_pct) back everywhere.
+export const CORPORATE_DISCOUNT_ENABLED = false
+
 export const COMMISSION_RATE = 0.10         // public rate: 10% when Net === Sell
 export const INSIDER_COMMISSION_RATE = 0.06 // Bly Insiders rate: flat 6% on Net, always (raised from 3% on 2026-09-22, "for now")
 // 2026-10-15: Insiders pay Net + 6%, but NEVER more than the public rate (lower of the two).
@@ -73,7 +77,7 @@ export function calculateGuestPrice(netAmount, sellAmount, currency, isInsider =
 
   const ratesAreEqual = Math.abs(net - sell) < SAME_RATE_TOLERANCE
   let total = ratesAreEqual ? sell * (1 + COMMISSION_RATE) : sell
-  const isCorporateRate = corporateCommissionPct > 0
+  const isCorporateRate = CORPORATE_DISCOUNT_ENABLED && corporateCommissionPct > 0
 
   if (isCorporateRate) {
     total = total * (1 - corporateCommissionPct / 100)

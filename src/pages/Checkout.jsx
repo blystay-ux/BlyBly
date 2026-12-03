@@ -231,9 +231,12 @@ export default function Checkout() {
     const agencyReference    = `BLY-${Date.now()}`
     const checkOut           = addNights(checkIn, nights)
     {
-      const { data: hgBooking, error: dbErr } = await supabase
+      // Id is generated here so we don't need to read the row back (guests can't read hg_bookings)
+      const newId = crypto.randomUUID()
+      const { error: dbErr } = await supabase
         .from('hg_bookings')
         .insert({
+          id:                     newId,
           hyperguest_property_id: property.propertyId,
           agency_reference:       agencyReference,
           status:                 'Pending',
@@ -273,11 +276,9 @@ export default function Checkout() {
             }],
           },
         })
-        .select('id')
-        .single()
 
       if (dbErr) throw new Error(dbErr.message)
-      return hgBooking
+      return { id: newId }
     }
   }
 
