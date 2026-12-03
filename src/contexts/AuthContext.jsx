@@ -8,6 +8,7 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null)
   const [isInsider, setIsInsider] = useState(false)
   const [corporateAccount, setCorporateAccount] = useState(null)
+  const [corporateRole, setCorporateRole] = useState(null) // 'admin' | 'traveller'
   const [loading, setLoading] = useState(true)
 
   async function loadProfile(u) {
@@ -36,7 +37,21 @@ export function AuthProvider({ children }) {
   }
 
   async function loadCorporateAccount(u, profile) {
-    if (!u || profile?.role !== 'corporate') { setCorporateAccount(null); return }
+    if (!u || profile?.role !== 'corporate') { setCorporateAccount(null); setCorporateRole(null); return }
+    // Preferred: membership (supports several logins per company, with admin / traveller roles)
+    const { data: member } = await supabase
+      .from('corporate_members')
+      .select('member_role, corporate_accounts(id, company_name, contact_name, commission_pct, is_active)')
+      .eq('user_id', u.id)
+      .eq('is_active', true)
+      .limit(1)
+      .maybeSingle()
+    if (member?.corporate_accounts?.is_active) {
+      setCorporateAccount(member.corporate_accounts)
+      setCorporateRole(member.member_role)
+      return
+    }
+    // Fallback: original single-owner lookup
     const { data } = await supabase
       .from('corporate_accounts')
       .select('id, company_name, contact_name, commission_pct, is_active')
@@ -44,6 +59,7 @@ export function AuthProvider({ children }) {
       .eq('is_active', true)
       .maybeSingle()
     setCorporateAccount(data ?? null)
+    setCorporateRole(data ? 'admin' : null)
   }
 
   async function loadAll(u) {
@@ -51,6 +67,7 @@ export function AuthProvider({ children }) {
       setProfile(null)
       setIsInsider(false)
       setCorporateAccount(null)
+      setCorporateRole(null)
       return
     }
     const [profileData] = await Promise.all([
@@ -95,6 +112,7 @@ export function AuthProvider({ children }) {
         role: profile?.role ?? null,
         isInsider,
         corporateAccount,
+        corporateRole,
         loading,
         signUp,
         signIn,

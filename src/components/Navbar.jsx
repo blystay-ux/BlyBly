@@ -51,7 +51,7 @@ const styles = {
   },
 }
 export default function Navbar() {
-  const { user, role, signOut } = useAuth()
+  const { user, role, signOut, corporateAccount } = useAuth()
   const initial = user?.email?.[0]?.toUpperCase() || '?'
   const isAdmin = role === 'admin'
   return (
@@ -76,6 +76,7 @@ export default function Navbar() {
           {user && <Link to="/my-bookings" style={styles.link}>My stays</Link>}
           <Link to="/group-request" style={styles.link}>Groups</Link>
           <Link to="/corporate/login" style={{ ...styles.link, fontWeight: 600, color: '#1a1a2e', borderBottom: '1.5px solid #1a1a2e', paddingBottom: 1, lineHeight: 1 }}>Corporate</Link>
+          {corporateAccount && <Link to="/corporate/expenses" style={styles.link}>Expenses</Link>}
           <Link to="/events/south-africa" style={styles.link}>Events</Link>
           <Link to="/promo" style={styles.linkAccent}>Promotions</Link>
           <Link to="/insiders" style={styles.link}>Bly Insiders</Link>

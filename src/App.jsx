@@ -23,6 +23,7 @@ import BookingPaymentFailed from './pages/BookingPaymentFailed'
 import Win from './pages/Win'
 import CorporateLogin from './pages/CorporateLogin'
 import CorporateRequest from './pages/CorporateRequest'
+import CorporateExpenses from './pages/CorporateExpenses'
 import WriteReview from './pages/WriteReview'
 import PromoCode from './pages/PromoCode'
 import GroupRequest from './pages/GroupRequest'
@@ -61,6 +62,7 @@ export default function App() {
         <Route path="/win"                    element={<Win />} />
         <Route path="/corporate/login"       element={<CorporateLogin />} />
         <Route path="/corporate/request"     element={<CorporateRequest />} />
+        <Route path="/corporate/expenses"    element={<CorporateExpenses />} />
 
         {/* Review flow */}
         <Route path="/review/hg/:hgBookingId" element={<WriteReview />} />

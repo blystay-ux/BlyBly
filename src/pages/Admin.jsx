@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 
 // CRM is admin-only and loaded on demand, so its code is not part of the public site bundle
 const CrmTab = lazy(() => import('./crm/CrmTab.jsx'))
+const CorporateExpenses = lazy(() => import('./CorporateExpenses.jsx'))
 
 // ── Styles ────────────────────────────────────────────────────
 const s = {
@@ -356,6 +357,7 @@ function ReviewsTab({ reviews, onApprove, onReject }) {
 
 // ── Corporate accounts tab ──────────────────────────────────
 function CorporatesTab({ corporates, onSave, onToggleActive, creating, setCreating, form, setForm, saving, corporateRequests = [], onApproveRequest, onRejectRequest }) {
+  const [spendFor, setSpendFor] = useState(null)
   const pending = corporateRequests.filter(r => r.status === 'pending')
   const allReqs = corporateRequests
   return (
@@ -497,13 +499,22 @@ function CorporatesTab({ corporates, onSave, onToggleActive, creating, setCreati
                     onClick={() => onToggleActive(c, !c.is_active)}
                   >
                     {c.is_active ? 'Deactivate' : 'Activate'}
-                  </button>
+                  </button>{' '}
+                  <button style={s.btn('')} onClick={() => setSpendFor(c)}>Spend</button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      {spendFor && (
+        <div style={{ borderTop: '1.5px solid var(--border)', marginTop: 28, paddingTop: 20 }}>
+          <Suspense fallback={<div style={s.empty}>Loading spend…</div>}>
+            <CorporateExpenses key={spendFor.id} adminAccount={spendFor} onClose={() => setSpendFor(null)} />
+          </Suspense>
+        </div>
+      )}
     </div>
   )
 }

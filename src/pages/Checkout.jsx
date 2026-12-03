@@ -95,7 +95,7 @@ const s = {
 export default function Checkout() {
   const navigate   = useNavigate()
   const location   = useLocation()
-  const { isInsider, role } = useAuth()
+  const { isInsider, role, corporateAccount } = useAuth()
   const isAdmin = role === 'admin'
 
   const { property, selectedOffer, prebookResult, checkIn, nights, adults, rooms = 1 } = location.state || {}
@@ -121,6 +121,20 @@ export default function Checkout() {
   const [zarRates, setZarRates]               = useState({})
   const [adminSendEmail, setAdminSendEmail]   = useState(true)
   const [adminBooking, setAdminBooking]       = useState(false)
+  // Corporate expense tracking: which cost centre / project code this stay is charged to
+  const [costCentre, setCostCentre]           = useState('')
+  const [costCentres, setCostCentres]         = useState([])
+
+  useEffect(() => {
+    if (!corporateAccount?.id) { setCostCentres([]); return }
+    supabase
+      .from('corporate_cost_centres')
+      .select('code, name')
+      .eq('corporate_account_id', corporateAccount.id)
+      .eq('is_active', true)
+      .order('code')
+      .then(({ data }) => setCostCentres(data ?? []))
+  }, [corporateAccount?.id])
 
   // Prefetch ZAR rates for the booking currency + the 3 estimate currencies
   useEffect(() => {
@@ -230,6 +244,8 @@ export default function Checkout() {
           guest_email:            leadGuest.email,
           guest_phone:            leadGuest.phone,
           total_price_zar:        discountedPrice.totalAmountZAR, // always ZAR — button is disabled until this is non-null
+          // Corporate expense tracking (a DB trigger nulls these unless the user really belongs to this company)
+          ...(corporateAccount?.id ? { corporate_account_id: corporateAccount.id, cost_centre: costCentre.trim() || null } : {}),
           meta: {
             hotelName:    info.name,
             roomName:     selectedOffer.room.roomName,
@@ -537,6 +553,35 @@ export default function Checkout() {
               </div>
             ))}
           </div>}
+
+          {/* Corporate: cost centre / project code for expense tracking */}
+          {corporateAccount?.id && (
+            <div style={s.guestBlock}>
+              <label style={s.formLabel}>Cost centre / project code (optional)</label>
+              {costCentres.length > 0 ? (
+                <select
+                  style={s.formInput}
+                  value={costCentre}
+                  onChange={e => setCostCentre(e.target.value)}
+                >
+                  <option value="">No cost centre</option>
+                  {costCentres.map(c => (
+                    <option key={c.code} value={c.code}>{c.code}{c.name ? ` — ${c.name}` : ''}</option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  style={s.formInput}
+                  value={costCentre}
+                  onChange={e => setCostCentre(e.target.value)}
+                  placeholder="e.g. PROJ-1042"
+                />
+              )}
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>
+                Shows on {corporateAccount.company_name}'s expense report and monthly statement.
+              </div>
+            </div>
+          )}
 
           {/* Special requests */}
           <div style={s.guestBlock}>
