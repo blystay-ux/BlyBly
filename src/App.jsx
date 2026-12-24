@@ -30,6 +30,7 @@ import GroupRequest from './pages/GroupRequest'
 import FlightRequest from './pages/FlightRequest'
 import EventsCalendar from './pages/EventsCalendar'
 import EventPage from './pages/EventPage'
+import Trips from './pages/Trips'
 import SeoManager from './seo/SeoManager'
 
 export default function App() {
@@ -71,6 +72,10 @@ export default function App() {
         <Route path="/promo" element={<PromoCode />} />
         <Route path="/group-request" element={<GroupRequest />} />
         <Route path="/flights" element={<FlightRequest />} />
+
+        {/* Gated guest itineraries */}
+        <Route path="/trips" element={<Trips />} />
+        <Route path="/trips/:id" element={<Trips />} />
 
         {/* Events calendar */}
         <Route path="/events/south-africa" element={<EventsCalendar />} />

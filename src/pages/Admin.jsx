@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 
 // CRM is admin-only and loaded on demand, so its code is not part of the public site bundle
 const CrmTab = lazy(() => import('./crm/CrmTab.jsx'))
+const TripsAdmin = lazy(() => import('./trips/TripsAdmin.jsx'))
 const CorporateExpenses = lazy(() => import('./CorporateExpenses.jsx'))
 
 // ── Styles ────────────────────────────────────────────────────
@@ -1191,7 +1192,7 @@ export default function Admin() {
   const propertiesList = Object.values(propertiesMap).sort((a, b) => b.bookingCount - a.bookingCount)
 
   const newGroups = groupRequests.filter(r => r.status === 'new').length
-  const TABS = ['overview', 'properties', 'bookings', 'waitlist', 'memberships', 'contacts', 'competition', 'corporates', 'reviews', 'promos', 'events', 'groups', 'crm', 'newbooking']
+  const TABS = ['overview', 'properties', 'bookings', 'waitlist', 'memberships', 'contacts', 'competition', 'corporates', 'reviews', 'promos', 'events', 'groups', 'crm', 'trips', 'newbooking']
 
   return (
     <div style={s.page}>
@@ -1231,6 +1232,7 @@ export default function Admin() {
               {t === 'groups'      && '👥 '}
               {t === 'newbooking'  && '➕ '}
               {t === 'crm'         && '🤝 '}
+              {t === 'trips'       && '🧭 '}
               {t === 'crm' ? 'CRM' : t.charAt(0).toUpperCase() + t.slice(1)}
               {t === 'memberships' && pendingMembers > 0 && (
                 <span style={{ marginLeft: 6, background: '#ef4056', color: '#fff', borderRadius: 99, padding: '1px 7px', fontSize: 11 }}>
@@ -1402,6 +1404,12 @@ export default function Admin() {
             {tab === 'crm' && (
               <Suspense fallback={<div style={s.empty}>Loading CRM…</div>}>
                 <CrmTab />
+              </Suspense>
+            )}
+
+            {tab === 'trips' && (
+              <Suspense fallback={<div style={s.empty}>Loading trips…</div>}>
+                <TripsAdmin />
               </Suspense>
             )}
 

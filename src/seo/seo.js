@@ -42,13 +42,13 @@ const HOME = {
 // vercel.json sends the same rule as an X-Robots-Tag header - keep both in sync.
 const NOINDEX_EXACT = [
   '/search', '/checkout', '/manage-booking', '/my-bookings', '/extranet',
-  '/manage-hotel', '/auth', '/admin',
+  '/manage-hotel', '/auth', '/admin', '/trips',
   '/win', // giveaway page: the draw has closed
   '/partners', '/list-hotel', // old property sign-up pages (inventory now comes from HyperGuest)
 ]
 // Hotel pages (/hotel/...) are handled separately in seoForPath: only hotels with a
 // build-time page (see hotelRegistry) are indexable, every other hotel URL is noindex.
-const NOINDEX_PREFIX = ['/booking/', '/review/', '/corporate/']
+const NOINDEX_PREFIX = ['/booking/', '/review/', '/corporate/', '/trips/']
 
 export const STATIC_PAGES = {
   '/destinations': {
