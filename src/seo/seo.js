@@ -48,7 +48,7 @@ const NOINDEX_EXACT = [
 ]
 // Hotel pages (/hotel/...) are handled separately in seoForPath: only hotels with a
 // build-time page (see hotelRegistry) are indexable, every other hotel URL is noindex.
-const NOINDEX_PREFIX = ['/booking/', '/review/', '/corporate/', '/trips/']
+const NOINDEX_PREFIX = ['/booking/', '/review/', '/corporate/', '/trips/', '/trip/']
 
 export const STATIC_PAGES = {
   '/destinations': {

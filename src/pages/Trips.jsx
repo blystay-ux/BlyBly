@@ -78,9 +78,22 @@ function NoAccess({ email }) {
 function TicketCard({ ticket }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const hasFile = !!ticket.file_path
+  const hasFile = !!(ticket.file_path || ticket.has_file)
 
   async function open(download) {
+    // Private-link mode: the server already issued short-lived links.
+    if (ticket.view_url) {
+      const url = download ? ticket.download_url : ticket.view_url
+      if (!url) { setErr('Could not open this ticket. Please refresh the page or WhatsApp us.'); return }
+      if (download) {
+        const a = document.createElement('a')
+        a.href = url; a.rel = 'noreferrer'
+        document.body.appendChild(a); a.click(); a.remove()
+      } else {
+        window.open(url, '_blank', 'noopener')
+      }
+      return
+    }
     setBusy(true); setErr('')
     const { data, error } = await supabase.storage
       .from('trip-tickets')
@@ -122,7 +135,7 @@ function TicketCard({ ticket }) {
 }
 
 // ── One trip ─────────────────────────────────────────────────────────────────
-function TripView({ id }) {
+function TripView({ id, token }) {
   const [params, setParams] = useSearchParams()
   const [trip, setTrip] = useState(null)
   const [days, setDays] = useState([])
@@ -132,6 +145,14 @@ function TripView({ id }) {
   useEffect(() => {
     let alive = true
     ;(async () => {
+      if (token) {
+        // Private link: no sign-in. The server checks the secret token and returns the trip.
+        const { data, error } = await supabase.functions.invoke('trip-access', { body: { token } })
+        if (!alive) return
+        if (error || !data?.trip) { setState('missing'); return }
+        setTrip(data.trip); setDays(data.days || []); setTickets(data.tickets || []); setState('ok')
+        return
+      }
       const [t, d, k] = await Promise.all([
         supabase.from('trips').select('*').eq('id', id).maybeSingle(),
         supabase.from('trip_days').select('*').eq('trip_id', id).order('day_number'),
@@ -142,7 +163,7 @@ function TripView({ id }) {
       setTrip(t.data); setDays(d.data || []); setTickets(k.data || []); setState('ok')
     })()
     return () => { alive = false }
-  }, [id])
+  }, [id, token])
 
   const activeNumber = useMemo(() => {
     const q = Number(params.get('day'))
@@ -156,8 +177,17 @@ function TripView({ id }) {
     <Centered>
       <div style={{ ...st.card, maxWidth: 440, textAlign: 'center' }}>
         <h1 style={st.h2}>Trip not found</h1>
-        <p style={st.muted}>This trip isn't available for your account.</p>
-        <Link to="/trips" style={st.btn}>Back to my trips</Link>
+        {token ? (
+          <>
+            <p style={st.muted}>This link isn't valid any more. Please message us and we'll send you a new one.</p>
+            <a href={WHATSAPP} target="_blank" rel="noreferrer" style={st.btn}>WhatsApp Frans</a>
+          </>
+        ) : (
+          <>
+            <p style={st.muted}>This trip isn't available for your account.</p>
+            <Link to="/trips" style={st.btn}>Back to my trips</Link>
+          </>
+        )}
       </div>
     </Centered>
   )
@@ -329,7 +359,8 @@ function TripList() {
 
 export default function Trips() {
   const { user } = useAuth()
-  const { id } = useParams()
+  const { id, token } = useParams()
+  if (token) return <TripView token={token} />   // private link: no sign-in needed
   if (!user) return <SignInGate />
   return id ? <TripView id={id} /> : <TripList />
 }

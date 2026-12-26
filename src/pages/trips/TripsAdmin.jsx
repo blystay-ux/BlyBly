@@ -227,7 +227,14 @@ function TripEditor({ tripId, onBack, onListChanged }) {
   useEffect(() => { load() }, [load])
 
   if (!trip) return <div style={{ padding: 20, color: '#777' }}>Loading…</div>
-  const link = `${SITE}/trips/${trip.id}`
+  const link = `${SITE}/trip/${trip.access_token}`
+  async function regenerate() {
+    if (!window.confirm('Make a new link? The current link stops working straight away, so send the new one to the guest.')) return
+    const bytes = new Uint8Array(24); crypto.getRandomValues(bytes)
+    const token = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+    const { error } = await supabase.from('trips').update({ access_token: token }).eq('id', trip.id)
+    if (error) alert(error.message); else load()
+  }
 
   async function addGuest() {
     const e = email.trim().toLowerCase()
@@ -277,12 +284,13 @@ function TripEditor({ tripId, onBack, onListChanged }) {
         <div style={{ ...a.row, marginTop: 12 }}>
           <input readOnly style={{ ...a.input, flex: 1, minWidth: 260 }} value={link} onFocus={e => e.target.select()} />
           <button style={a.btnLight} onClick={copy}>{copied ? 'Copied ✓' : 'Copy link'}</button>
+          <button style={a.btnLight} onClick={regenerate}>New link</button>
         </div>
-        <div style={{ fontSize: 12, color: '#777', marginTop: 6 }}>Send this link to the guest. They sign in (or sign up) with an invited email below and see only their own trip.</div>
+        <div style={{ fontSize: 12, color: '#777', marginTop: 6 }}>Send this private link to the guest. No email or password needed: anyone with the link can open the trip and its tickets, so share it only with the guest. Use "New link" to cancel an old one. The trip must be Published.</div>
       </div>
 
       <div style={a.card}>
-        <div style={a.h}>Guests who can sign in ({guests.length})</div>
+        <div style={a.h}>Optional: guests who can also sign in at /trips ({guests.length})</div>
         {guests.map(g => (
           <div key={g.id} style={{ ...a.row, marginBottom: 6 }}>
             <div style={{ flex: 1, fontSize: 14 }}>{g.email}</div>

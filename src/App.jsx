@@ -76,6 +76,7 @@ export default function App() {
         {/* Gated guest itineraries */}
         <Route path="/trips" element={<Trips />} />
         <Route path="/trips/:id" element={<Trips />} />
+        <Route path="/trip/:token" element={<Trips />} />
 
         {/* Events calendar */}
         <Route path="/events/south-africa" element={<EventsCalendar />} />
